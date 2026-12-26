@@ -1,0 +1,23 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  jar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 8
+      - run: |
+          curl -fLO https://maven.minecraftforge.net/net/minecraftforge/forge/1.12.2-14.23.5.2860/forge-1.12.2-14.23.5.2860-mdk.zip
+          unzip -q forge-*-mdk.zip -d mdk
+          rm -rf mdk/src
+          unzip -oq ShulkerKits-1.12.2-src.zip -d mdk
+          cd mdk
+          chmod +x gradlew
+          ./gradlew build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ShulkerKits
+          path: mdk/build/libs/*.jar
